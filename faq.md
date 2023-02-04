@@ -349,3 +349,17 @@ The pvr searches are stored in a subdirectory named `pvr` in your profile direct
 #### Can I run multiple instances of get_iplayer?
 
 Yes. You can open multiple command prompts and run get_iplayer in each one. This may make better use of your available bandwidth. But - this does **NOT** work with pvr functionality. Only one instance of `get_iplayer --pvr` (or the Web PVR Manager) can be run.
+
+#### How can I get audio description AND subtitles?
+
+You'll need to download the audio described version of the programme and the subtitles separately, then use ffmpeg to create a new version of it with the subtitles added. A simple shell script to do this might look something like this: 
+
+    #!/bin/bash
+    PID=$1
+    get_iplayer --versions=audiodescribed --quiet --pid=PID
+    get_iplayer --subtitles-only --quiet --pid=PID
+    FILE=`ls *_audiodescribed.mp4 | grep $PID | sed -e 's/_audio.*//'`
+    ffmpeg -i ${FILE}_audiodescribed.mp4 -i ${FILE}_original.srt -c:v copy -c:a copy -c:s mov_text -map 0:0 -map 0:1 -map 1:0 ${FILE}_adcaptions.mp4
+
+Please see the [ffmpeg subtitle filter documentation](https://ffmpeg.org/ffmpeg-filters.html#subtitles-1) for more information about choosing fonts, font sizes, colours etc - there are a lot of options.
+
